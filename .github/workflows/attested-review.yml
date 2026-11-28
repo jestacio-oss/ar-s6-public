@@ -1,0 +1,50 @@
+# Temporary live test of the attested-review Action (snapshot repo is deleted afterwards).
+name: attested-review
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+concurrency:
+  group: >-
+    ${{ (github.event_name == 'pull_request_target' ||
+    (github.event.issue.pull_request && startsWith(github.event.comment.body, '/attested-review ')))
+    && format('attested-review-pr-{0}', github.event.pull_request.number || github.event.issue.number)
+    || format('attested-review-ignored-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+jobs:
+  attested-review:
+    name: Attested PR review
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request != null &&
+       startsWith(github.event.comment.body, '/attested-review '))
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      statuses: write
+    steps:
+      # TEST ONLY: locally built verifier from the temporary repo's release, checked by SHA-256
+      # (skips the release attestation check; never do this in production).
+      - name: Fetch test verifier
+        run: |
+          curl -fsSL -m 60 -o "$RUNNER_TEMP/attested-review-verify" \
+            https://github.com/jestacio-oss/ar-action-tmp/releases/download/test-verifier/attested-review-verify-aarch64-linux
+          echo "a1e4d59c161209184d3ebfe880b88ceabf0e218fa0cb37049864de3465466af9  $RUNNER_TEMP/attested-review-verify" | sha256sum -c -
+          chmod 0755 "$RUNNER_TEMP/attested-review-verify"
+      - name: Verify or manage attested review
+        uses: jestacio-oss/ar-action-tmp/action@db63a8965ae667afce568d7e74b42d9edf1e701e
+        with:
+          verifier-binary-path: ${{ runner.temp }}/attested-review-verify
+          verifier-sha256: "a1e4d59c161209184d3ebfe880b88ceabf0e218fa0cb37049864de3465466af9"
+          dispatcher-endpoint: ${{ secrets.AR_TEST_DISPATCHER_ENDPOINT }}
+          private-key: ${{ secrets.ATTESTED_REVIEW_PRIVATE_KEY }}
