@@ -30,5 +30,8 @@
         ]
       }
     ]
+  },
+  "billing": {
+    "sponsor": "none"
   }
 }
