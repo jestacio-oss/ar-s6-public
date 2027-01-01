@@ -12,6 +12,17 @@
           "envelope",
           "attestation"
         ]
+      },
+      {
+        "id": "notary-prod-2026a",
+        "alg": "ecdsa-p256-sha256",
+        "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEyUEiXNbUF8EGqnKMipxGQy43LrEqJQRatZd9KK50ebPu0siqck8zgz/q9k5jwrMlz/NV4p+oI6OygnU9jnrIoQ==",
+        "not_before": "2026-12-25T00:00:00Z",
+        "not_after": "2027-12-25T00:00:00Z",
+        "use": [
+          "envelope",
+          "attestation"
+        ]
       }
     ]
   },
